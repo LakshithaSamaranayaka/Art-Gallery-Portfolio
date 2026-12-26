@@ -1,6 +1,9 @@
-import { Routes, Route } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Route, Routes } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import ProtectedRoute from "./components/ProtectedRoute";
+import ScrollToTop from "./components/ScrollToTop";
 import Home from "./pages/Home";
 import Gallery from "./pages/Gallery";
 import About from "./pages/About";
@@ -8,58 +11,82 @@ import Contact from "./pages/Contact";
 import AdminUpload from "./pages/AdminUpload";
 import AdminLogin from "./pages/AdminLogin";
 import ArtworkDetails from "./pages/ArtworkDetails";
-import ProtectedRoute from "./components/ProtectedRoute";
-import ScrollToTop from "./components/ScrollToTop";
-
-import { useRef, useState, useEffect } from "react";
 
 function App() {
   const audioRef = useRef(null);
   const [playing, setPlaying] = useState(false);
   const [showPlayPrompt, setShowPlayPrompt] = useState(false);
 
-  const toggleMusic = () => {
+  const toggleMusic = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
     if (playing) {
-      audioRef.current.pause();
-    } else {
-      audioRef.current.play();
+      audio.pause();
+      setPlaying(false);
+      return;
     }
 
-    setPlaying(!playing);
+    try {
+      await audio.play();
+      setPlaying(true);
+      setShowPlayPrompt(false);
+    } catch (err) {
+      console.log("Toggle music failed:", err);
+    }
   };
 
   useEffect(() => {
-    const tryAutoplay = async () => {
-      if (!audioRef.current) return;
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    let isMounted = true;
+    let removeListeners = () => {};
+
+    const onFirstInteraction = async () => {
       try {
-        await audioRef.current.play();
+        await audio.play();
+        if (!isMounted) return;
+        setPlaying(true);
+        setShowPlayPrompt(false);
+      } catch (err) {
+        console.log("Playback after interaction failed:", err);
+      }
+    };
+
+    const tryAutoplay = async () => {
+      try {
+        await audio.play();
+        if (!isMounted) return;
         setPlaying(true);
       } catch (err) {
         console.log("Autoplay blocked or failed:", err);
+        if (!isMounted) return;
         setShowPlayPrompt(true);
-
-        // Try to start playback on first user interaction anywhere on the page
-        const onFirstInteraction = async () => {
-          try {
-            await audioRef.current.play();
-            setPlaying(true);
-            setShowPlayPrompt(false);
-          } catch (err) {
-            console.log("Playback after interaction failed:", err);
-          }
-        };
 
         document.addEventListener("click", onFirstInteraction, { once: true });
         document.addEventListener("touchstart", onFirstInteraction, { once: true });
+        removeListeners = () => {
+          document.removeEventListener("click", onFirstInteraction);
+          document.removeEventListener("touchstart", onFirstInteraction);
+        };
       }
     };
 
     tryAutoplay();
+
+    return () => {
+      isMounted = false;
+      removeListeners();
+    };
   }, []);
 
   const enableSound = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
     try {
-      await audioRef.current.play();
+      await audio.play();
       setPlaying(true);
       setShowPlayPrompt(false);
     } catch (err) {
@@ -93,7 +120,6 @@ function App() {
           />
 
           <Route path="/admin-login" element={<AdminLogin />} />
-
           <Route path="/artwork/:id" element={<ArtworkDetails />} />
         </Routes>
 
@@ -102,6 +128,7 @@ function App() {
 
       {/* Music button */}
       <button
+        type="button"
         onClick={toggleMusic}
         className="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full bg-black/80 text-white border border-white/30 backdrop-blur-md hover:bg-black transition"
         aria-label="Toggle background music"
@@ -112,6 +139,7 @@ function App() {
       {showPlayPrompt && (
         <div className="fixed bottom-20 right-6 z-50">
           <button
+            type="button"
             onClick={enableSound}
             className="px-4 py-2 rounded-full bg-gold text-black font-bold shadow-lg"
           >
