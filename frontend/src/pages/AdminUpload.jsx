@@ -58,7 +58,7 @@ function AdminUpload() {
         imageUrl,
         description: formData.description.trim(),
         medium: formData.medium.trim() || "Pencil Drawing",
-        year: Number(formData.year) || new Date().getFullYear(),
+        year: formData.year.trim(),
       });
 
       setStatus({ type: "success", message: "Artwork uploaded successfully." });
@@ -171,10 +171,10 @@ function AdminUpload() {
 
             <input
               name="year"
-              type="number"
+              type="text"
               value={formData.year}
               onChange={handleChange}
-              placeholder="Year"
+              placeholder="Year or date (e.g. 2026.11.25)"
               className="bg-black/40 border border-gold/20 rounded-2xl px-5 py-4 outline-none"
             />
 
