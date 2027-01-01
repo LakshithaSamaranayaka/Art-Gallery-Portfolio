@@ -17,6 +17,28 @@ function App() {
   const [playing, setPlaying] = useState(false);
   const [showPlayPrompt, setShowPlayPrompt] = useState(false);
 
+  const [mode, setMode] = useState(() => {
+    try {
+      const saved = localStorage.getItem("graphit-lighting");
+      return saved === "paper" ? "paper" : "darkroom";
+    } catch {
+      return "darkroom";
+    }
+  });
+
+  const toggleMode = () => {
+    setMode((prev) => (prev === "paper" ? "darkroom" : "paper"));
+  };
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-lighting", mode);
+    try {
+      localStorage.setItem("graphit-lighting", mode);
+    } catch {
+      // ignore storage errors
+    }
+  }, [mode]);
+
   const toggleMusic = async () => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -105,7 +127,7 @@ function App() {
       <ScrollToTop />
 
       <div className="min-h-screen wood-bg text-ink transition-colors duration-500">
-        <Navbar />
+        <Navbar mode={mode} onToggleMode={toggleMode} />
 
         <Routes>
           <Route path="/" element={<Home />} />
@@ -140,9 +162,16 @@ function App() {
         {playing ? "🔊" : "🔇"}
       </button>
 
-  
-        
-      
+      {showPlayPrompt && !playing && (
+        <button
+          type="button"
+          onClick={enableSound}
+          className="sr-only"
+          aria-hidden="true"
+        >
+          Enable sound
+        </button>
+      )}
     </>
   );
 }

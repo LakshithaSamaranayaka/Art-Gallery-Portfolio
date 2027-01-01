@@ -9,7 +9,7 @@ const NAV_LINKS = [
   { num: "04", label: "Contact", subtitle: "Commissions", to: "/contact" },
 ];
 
-export default function Navbar({ mode, onToggleMode }) {
+export default function Navbar({ mode = "noir", onToggleMode }) {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
 
@@ -20,9 +20,15 @@ export default function Navbar({ mode, onToggleMode }) {
     };
   }, [open]);
 
+  const handleToggleMode = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onToggleMode?.();
+  };
+
   return (
     <>
-      <header className="fixed top-0 inset-x-0 z-50 bg-canvas/80 backdrop-blur-xl border-b border-gold/25">
+      <header className="fixed top-0 inset-x-0 z-50 bg-canvas/85 backdrop-blur-xl border-b border-gold/25 transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-5 md:px-10 h-16 flex items-center justify-between">
           <Link
             to="/"
@@ -56,8 +62,8 @@ export default function Navbar({ mode, onToggleMode }) {
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={onToggleMode}
-              className="px-3.5 py-1.5 rounded-full text-[10px] uppercase tracking-[0.24em] text-[#d6a85b] border border-[#d6a85b]/40 hover:bg-[#d6a85b]/10 transition-colors"
+              onClick={handleToggleMode}
+              className="touch-manipulation relative z-10 px-3.5 py-1.5 rounded-full text-[10px] uppercase tracking-[0.24em] text-[#d6a85b] border border-[#d6a85b]/45 hover:bg-[#d6a85b]/10 active:scale-95 transition-all"
             >
               {mode === "paper" ? "Noir" : "Paper"}
             </button>
@@ -65,8 +71,9 @@ export default function Navbar({ mode, onToggleMode }) {
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
+              aria-expanded={open}
               aria-label="Toggle navigation"
-              className="md:hidden relative w-10 h-10 flex flex-col items-center justify-center gap-1.5 border border-[#d6a85b]/45 bg-elevated/60"
+              className="touch-manipulation md:hidden relative w-10 h-10 flex flex-col items-center justify-center gap-1.5 border border-[#d6a85b]/45 bg-elevated/60"
             >
               <span
                 className={`w-5 h-px bg-[#d6a85b] transition-transform duration-300 ${
@@ -132,7 +139,13 @@ export default function Navbar({ mode, onToggleMode }) {
 
             <div className="w-full max-w-md mx-auto flex items-center justify-between text-[10px] uppercase tracking-[0.26em] text-muted pt-5">
               <span>Graphit Noir Archive</span>
-              <span className="text-[#d6a85b]">Edition 2027</span>
+              <button
+                type="button"
+                onClick={handleToggleMode}
+                className="touch-manipulation text-[#d6a85b] underline underline-offset-4"
+              >
+                {mode === "paper" ? "Switch to Noir" : "Switch to Paper"}
+              </button>
             </div>
           </motion.div>
         )}

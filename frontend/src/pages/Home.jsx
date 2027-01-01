@@ -131,7 +131,7 @@ function Home() {
                   to="/contact"
                   className="border border-cream/35 text-cream px-8 py-3.5 rounded-full text-[11px] uppercase tracking-[0.22em] hover:border-gold hover:text-gold transition-colors duration-300"
                 >
-                  Contact Artist
+                  Contact
                 </Link>
               </div>
             </motion.div>
