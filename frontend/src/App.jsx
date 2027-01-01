@@ -99,9 +99,12 @@ function App() {
       {/* Background music */}
       <audio ref={audioRef} src="/music.mp3" loop />
 
+      {/* Subtle archival paper-grain overlay */}
+      <div className="paper-grain" aria-hidden="true" />
+
       <ScrollToTop />
 
-      <div className="min-h-screen wood-bg">
+      <div className="min-h-screen wood-bg text-ink transition-colors duration-500">
         <Navbar />
 
         <Routes>
@@ -126,27 +129,20 @@ function App() {
         <Footer />
       </div>
 
-      {/* Music button */}
+      {/* Editorial Music Button */}
       <button
         type="button"
         onClick={toggleMusic}
-        className="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full bg-black/80 text-white border border-white/30 backdrop-blur-md hover:bg-black transition"
+        className="fixed bottom-6 right-6 z-50 w-11 h-11 rounded-full bg-canvas/80 text-ink border border-hairline backdrop-blur-md hover:border-gold hover:text-gold transition-all duration-300 flex items-center justify-center text-sm"
         aria-label="Toggle background music"
+        title={playing ? "Mute sound" : "Play ambient sound"}
       >
         {playing ? "🔊" : "🔇"}
       </button>
 
-      {showPlayPrompt && (
-        <div className="fixed bottom-20 right-6 z-50">
-          <button
-            type="button"
-            onClick={enableSound}
-            className="px-4 py-2 rounded-full bg-gold text-black font-bold shadow-lg"
-          >
-            Enable Sound
-          </button>
-        </div>
-      )}
+  
+        
+      
     </>
   );
 }

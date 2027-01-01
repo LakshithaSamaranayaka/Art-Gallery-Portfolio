@@ -2,73 +2,129 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  background: #090604;
-  color: #f3ead7;
+:root,
+[data-lighting="darkroom"] {
+  --bg-canvas: #090604;
+  --bg-elevated: #140d09;
+  --ink-primary: #f3ead7;
+  --ink-muted: #b8ab96;
+  --accent-gold: #d6a85b;
+  --hairline: rgba(214, 168, 91, 0.22);
+  --grain-opacity: 0.045;
+  --grain-blend: screen;
+}
+
+[data-lighting="paper"] {
+  --bg-canvas: #f2efe9;
+  --bg-elevated: #e7e2d8;
+  --ink-primary: #171412;
+  --ink-muted: #5c534a;
+  --accent-gold: #8c6223;
+  --hairline: rgba(23, 20, 18, 0.16);
+  --grain-opacity: 0.05;
+  --grain-blend: multiply;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    transition: background-color 0.45s ease, color 0.45s ease;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: rgba(214, 168, 91, 0.28);
+    color: var(--ink-primary);
+  }
+}
+
+/* Subtle archival grain overlay — mount <div className="paper-grain" aria-hidden="true" /> once in App.jsx */
+.paper-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: var(--grain-blend);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 .wood-bg {
   background:
-    linear-gradient(rgba(9, 6, 4, 0.9), rgba(9, 6, 4, 0.95)),
-    radial-gradient(circle at top, #4b2a18, #090604 70%);
+    linear-gradient(rgba(9, 6, 4, 0.88), rgba(9, 6, 4, 0.96)),
+    radial-gradient(circle at top, #4b2a18, #090604 72%);
+}
+
+[data-lighting="paper"] .wood-bg {
+  background:
+    linear-gradient(rgba(242, 239, 233, 0.92), rgba(231, 226, 216, 0.98)),
+    radial-gradient(circle at top, rgba(214, 168, 91, 0.16), transparent 70%);
 }
 
 .glass-card {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(214, 168, 91, 0.25);
+  background: color-mix(in srgb, var(--bg-elevated) 78%, transparent);
+  border: 1px solid var(--hairline);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
+  transition: border-color 0.3s ease, transform 0.35s ease, background-color 0.45s ease;
 }
 
-
-.marquee{
-    display:flex;
-    width:max-content;
-    animation:marqueeLuxury 70s linear infinite;
+.glass-card:hover {
+  border-color: color-mix(in srgb, var(--accent-gold) 55%, transparent);
 }
 
-
-
-.marquee-content{
-    white-space:nowrap;
-
-    padding-right:120px;
-
-    font-family:"Cormorant Garamond", serif;
-
-    font-size:clamp(4rem,10vw,8rem);
-
-    font-weight:700;
-
-    letter-spacing:.18em;
-
-    text-transform:uppercase;
-
-    color: transparent;
-
-    color:rgb(255,216,117,.12);
-
-    -webkit-text-stroke:1.5px rgba(255,216,117,.65);
-
-    text-shadow: 
-            0 0 8px rgba(255,216,117,.15),
-            0 0 18px rgba(255,216,117,.12);
-
-    opacity:.3;
-
-    user-select:none;
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeLuxury 70s linear infinite;
 }
 
+.marquee-content {
+  white-space: nowrap;
+  padding-right: 120px;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(4rem, 10vw, 8rem);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 216, 117, 0.12);
+  -webkit-text-stroke: 1.5px rgba(255, 216, 117, 0.65);
+  text-shadow:
+    0 0 8px rgba(255, 216, 117, 0.15),
+    0 0 18px rgba(255, 216, 117, 0.12);
+  opacity: 0.3;
+  user-select: none;
+}
 
+[data-lighting="paper"] .marquee-content {
+  color: rgba(23, 20, 18, 0.06);
+  -webkit-text-stroke: 1px rgba(23, 20, 18, 0.25);
+  text-shadow: none;
+}
 
-@keyframes marqueeLuxury{
+@keyframes marqueeLuxury {
+  from {
+    transform: translateX(0%);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
 
-    from{
-        transform:translateX(0%);
-    }
-
-    to{
-        transform:translateX(-50%);
-    }
-
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee {
+    animation: none;
+  }
+  .paper-grain {
+    display: none;
+  }
 }
